@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Manage Requests{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h2 class="text-2xl font-semibold text-slate-800">Manage Pickup Requests</h2>
+    <p class="text-sm text-slate-500">View and assign drivers to pickup requests.</p>
+  </div>
+  <a href="{% url 'pickups:admin_dashboard' %}" class="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white shadow hover:bg-primary/85">Back to Dashboard</a>
+</div>
+
+<div class="mt-6 space-y-4">
+  {% for pr in requests %}
+    <article class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex-1">
+          <div class="flex items-center gap-3">
+            <h3 class="text-lg font-semibold text-slate-800">#{{ pr.id }} - {{ pr.waste_type }}</h3>
+            {% if pr.status == 'pending' %}
+              <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-600">Pending</span>
+            {% elif pr.status == 'processing' %}
+              <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-600">Processing</span>
+            {% elif pr.status == 'pickup_completed' %}
+              <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-600">Pickup Completed</span>
+            {% elif pr.status == 'delivered' %}
+              <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700">Delivered</span>
+            {% elif pr.status == 'segregated' %}
+              <span class="rounded-full bg-lime-100 px-3 py-1 text-xs font-semibold text-lime-700">Segregated</span>
+            {% elif pr.status == 'missed' %}
+              <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-600">Missed</span>
+            {% endif %}
+          </div>
+          <p class="mt-2 text-sm text-slate-600"><strong>Citizen:</strong> {{ pr.requester.username }}</p>
+          <p class="mt-1 text-sm text-slate-600"><strong>Address:</strong> {{ pr.address }}</p>
+          <p class="mt-1 text-sm text-slate-600"><strong>Scheduled:</strong> {{ pr.scheduled_date|date:'M d, Y' }}</p>
+          {% if pr.assigned_to %}
+            <p class="mt-1 text-sm text-primary"><strong>Driver:</strong> {{ pr.assigned_to.username }}</p>
+            {% if pr.driver_acceptance == 'pending' %}
+              <span class="mt-1 inline-block rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-600">Awaiting Driver Response</span>
+            {% elif pr.driver_acceptance == 'accepted' %}
+              <span class="mt-1 inline-block rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-600">Accepted</span>
+            {% elif pr.driver_acceptance == 'rejected' %}
+              <span class="mt-1 inline-block rounded-full bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-600">Rejected</span>
+            {% endif %}
+          {% else %}
+            <p class="mt-1 text-sm text-slate-400">No driver assigned</p>
+          {% endif %}
+          <ul class="mt-4 grid gap-3 text-xs text-slate-500 md:grid-cols-2">
+            <li>
+              <span class="font-semibold text-slate-600">Driver acceptance:</span>
+              {% if pr.driver_acceptance == 'accepted' %}
+                Accepted {% if pr.assigned_to %}by {{ pr.assigned_to.username }}{% endif %}
+              {% elif pr.driver_acceptance == 'rejected' %}
+                Rejected{% if pr.assigned_to %} by {{ pr.assigned_to.username }}{% endif %}
+              {% else %}
+                Awaiting response
+              {% endif %}
+            </li>
+            <li>
+              <span class="font-semibold text-slate-600">Proof status:</span>
+              {% if pr.proof_photo %}
+                {% if pr.proof_verification_status == 'pending' %}
+                  Uploaded — awaiting verification
+                {% else %}
+                  Verified
+                {% endif %}
+              {% else %}
+                Not uploaded yet
+              {% endif %}
+            </li>
+            <li>
+              <span class="font-semibold text-slate-600">Delivery:</span>
+              {% if pr.status == 'delivered' or pr.status == 'segregated' %}
+                Delivered to {{ pr.disposal_facility|default:'facility not recorded' }}{% if pr.delivered_at %} on {{ pr.delivered_at|date:'M d, Y H:i' }}{% endif %}
+              {% elif pr.disposal_facility %}
+                Scheduled for {{ pr.disposal_facility }} (delivery not confirmed)
+              {% elif pr.status == 'pickup_completed' %}
+                Awaiting delivery confirmation
+              {% else %}
+                Pending pickup completion
+              {% endif %}
+            </li>
+            <li>
+              <span class="font-semibold text-slate-600">Segregation:</span>
+              {% if pr.status == 'segregated' %}
+                Completed{% if pr.segregation_facility %} at {{ pr.segregation_facility }}{% endif %}{% if pr.segregated_at %} on {{ pr.segregated_at|date:'M d, Y H:i' }}{% endif %}
+              {% elif pr.status == 'delivered' %}
+                {{ pr.get_segregation_status_display }}{% if pr.segregation_facility %} at {{ pr.segregation_facility }}{% endif %}
+              {% elif pr.status == 'pickup_completed' %}
+                Awaiting delivery before segregation
+              {% else %}
+                Not ready for segregation
+              {% endif %}
+            </li>
+          </ul>
+        </div>
+        <div class="flex flex-col gap-2">
+          {% if not pr.assigned_to %}
+            <a href="{% url 'pickups:admin_assign_driver' pr.id %}" class="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/85">Assign Driver</a>
+          {% else %}
+            <a href="{% url 'pickups:admin_assign_driver' pr.id %}" class="rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10">Change Driver</a>
+          {% endif %}
+          {% if pr.proof_photo and pr.proof_verification_status == 'pending' %}
+            <a href="{% url 'pickups:proof_verification' pr.id %}" class="rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-white transition hover:bg-secondary/85">Verify Proof</a>
+          {% endif %}
+          {% if pr.status == 'pickup_completed' or pr.status == 'delivered' %}
+            <a href="{% url 'pickups:admin_delivery_update' pr.id %}" class="rounded-full bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-600">Record Delivery</a>
+          {% endif %}
+          {% if pr.status == 'delivered' or pr.status == 'segregated' %}
+            <a href="{% url 'pickups:segregation_update' pr.id %}" class="rounded-full bg-lime-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-lime-600">Update Segregation</a>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  {% empty %}
+    <div class="rounded-3xl bg-white p-12 text-center shadow-inner">
+      <p class="text-lg font-medium text-slate-600">No pickup requests found.</p>
+    </div>
+  {% endfor %}
+</div>
+
+{% if is_paginated %}
+  <div class="mt-6 flex justify-center gap-2">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Previous</a>
+    {% endif %}
+    <span class="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white">{{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Next</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
+    <h2 class="text-2xl font-semibold text-slate-800">My Profile</h2>
+    <p class="mt-1 text-sm text-slate-500">View your account information and role.</p>
+
+    <div class="mt-6 space-y-4">
+      <div class="rounded-2xl bg-slate-50 p-6">
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <p class="text-sm font-semibold text-slate-600">Username</p>
+            <p class="mt-1 text-lg text-slate-800">{{ user.username }}</p>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-slate-600">Email</p>
+            <p class="mt-1 text-lg text-slate-800">{{ user.email|default:"Not provided" }}</p>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-slate-600">Role</p>
+            <p class="mt-1">
+              {% if is_admin %}
+                <span class="rounded-full bg-purple-100 px-3 py-1 text-sm font-semibold text-purple-600">Administrator</span>
+              {% elif is_driver %}
+                <span class="rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-600">Driver</span>
+              {% elif is_facility %}
+                <span class="rounded-full bg-slate-200 px-3 py-1 text-sm font-semibold text-slate-700">Facility Supervisor</span>
+              {% else %}
+                <span class="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-600">Citizen</span>
+              {% endif %}
+            </p>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-slate-600">Member Since</p>
+            <p class="mt-1 text-lg text-slate-800">{{ user.date_joined|date:"M d, Y" }}</p>
+          </div>
+        </div>
+      </div>
+
+      {% if is_regular_user %}
+        <div class="rounded-2xl bg-primary/10 p-6">
+          <h3 class="text-lg font-semibold text-primary mb-3">Quick Actions</h3>
+          <div class="flex flex-wrap gap-3">
+            <a href="{% url 'pickups:request' %}" class="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow hover:bg-primary/85">New Pickup Request</a>
+            <a href="{% url 'pickups:dashboard' %}" class="rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10">View My Requests</a>
+            <a href="{% url 'pickups:complaint' %}" class="rounded-full border border-rose-300 px-4 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50">File Complaint</a>
+          </div>
+        </div>
+      {% elif is_driver %}
+        <div class="rounded-2xl bg-blue-50 p-6">
+          <h3 class="text-lg font-semibold text-blue-700 mb-3">Driver Actions</h3>
+          <div class="flex flex-wrap gap-3">
+            <a href="{% url 'pickups:collector_dashboard' %}" class="rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-blue-700">View Assigned Tasks</a>
+          </div>
+        </div>
+      {% elif is_admin %}
+        <div class="rounded-2xl bg-purple-50 p-6">
+          <h3 class="text-lg font-semibold text-purple-700 mb-3">Admin Actions</h3>
+          <div class="flex flex-wrap gap-3">
+            <a href="{% url 'pickups:admin_dashboard' %}" class="rounded-full bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-purple-700">Admin Dashboard</a>
+            <a href="{% url 'pickups:admin_manage_requests' %}" class="rounded-full border border-purple-600 px-4 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-100">Manage Requests</a>
+            <a href="{% url 'pickups:admin_complaints' %}" class="rounded-full border border-purple-600 px-4 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-100">View Complaints</a>
+          </div>
+        </div>
+      {% elif is_facility %}
+        <div class="rounded-2xl bg-slate-100 p-6">
+          <h3 class="text-lg font-semibold text-slate-700 mb-3">Facility Actions</h3>
+          <div class="flex flex-wrap gap-3">
+            <a href="{% url 'pickups:facility_dashboard' %}" class="rounded-full bg-slate-700 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-slate-800">Facility Dashboard</a>
+            <a href="{% url 'pickups:facility_manage' %}" class="rounded-full border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200">Edit Facility Profile</a>
+          </div>
+          {% if facility %}
+            <dl class="mt-4 grid gap-3 text-xs text-slate-500 sm:grid-cols-2">
+              <div>
+                <dt class="font-semibold text-slate-600">Facility name</dt>
+                <dd>{{ facility.name }}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold text-slate-600">Facility type</dt>
+                <dd>{{ facility.get_facility_type_display }}</dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="font-semibold text-slate-600">Address</dt>
+                <dd>{{ facility.address|default:"Not provided" }}</dd>
+              </div>
+            </dl>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

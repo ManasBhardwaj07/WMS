@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Accept/Reject Pickup{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
+    <h2 class="text-2xl font-semibold text-slate-800">Accept or Reject Pickup Request</h2>
+    <p class="mt-1 text-sm text-slate-500">Review the details and decide whether to accept this pickup assignment.</p>
+
+    <div class="mt-6 rounded-2xl bg-slate-50 p-6">
+      <h3 class="text-lg font-semibold text-slate-800">{{ object.waste_type }}</h3>
+      <p class="mt-2 text-sm text-slate-600"><strong>Address:</strong> {{ object.address }}</p>
+      <p class="mt-1 text-sm text-slate-600"><strong>Scheduled:</strong> {{ object.scheduled_date|date:'M d, Y' }}</p>
+      {% if object.requester %}
+        <p class="mt-1 text-sm text-slate-600"><strong>Citizen:</strong> {{ object.requester.username }}</p>
+      {% endif %}
+      {% if object.notes %}
+        <p class="mt-2 text-sm text-slate-600"><strong>Notes:</strong> {{ object.notes }}</p>
+      {% endif %}
+    </div>
+
+    <form method="post" class="mt-6 space-y-5">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.driver_acceptance.id_for_label }}">Decision</label>
+        {{ form.driver_acceptance }}
+        {% for error in form.driver_acceptance.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.notes.id_for_label }}">Notes (Optional)</label>
+        {{ form.notes }}
+        {% for error in form.notes.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div class="flex gap-3">
+        <button type="submit" class="rounded-2xl bg-secondary px-6 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-secondary/80">Submit Decision</button>
+        <a href="{% url 'pickups:collector_dashboard' %}" class="rounded-2xl border border-slate-300 px-6 py-3 text-lg font-semibold text-slate-700 transition hover:bg-slate-50">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

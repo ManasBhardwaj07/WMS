@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}My Complaints{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h2 class="text-2xl font-semibold text-slate-800">My Complaints</h2>
+    <p class="text-sm text-slate-500">Track your submitted complaints and admin responses.</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'pickups:complaint' %}" class="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white shadow hover:bg-primary/85">New Complaint</a>
+    {% if is_driver %}
+      <a href="{% url 'pickups:collector_dashboard' %}" class="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Back to Driver Dashboard</a>
+    {% else %}
+      <a href="{% url 'pickups:dashboard' %}" class="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Back to Dashboard</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="space-y-4">
+  {% for complaint in complaints %}
+    <article class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+      <header class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-semibold text-slate-800">{{ complaint.subject }}</h3>
+          <p class="mt-1 text-sm text-slate-500">Filed on {{ complaint.created_at|date:'M d, Y H:i' }}</p>
+          {% if complaint.pickup_request %}
+            <p class="mt-1 text-xs text-slate-400">Related pickup: #{{ complaint.pickup_request.id }} - {{ complaint.pickup_request.waste_type }}</p>
+          {% endif %}
+        </div>
+        {% if complaint.status == 'pending' %}
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-600">Pending</span>
+        {% elif complaint.status == 'resolved' %}
+          <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-600">Resolved</span>
+        {% elif complaint.status == 'dismissed' %}
+          <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-600">Dismissed</span>
+        {% endif %}
+      </header>
+      <p class="mt-3 text-sm text-slate-700">{{ complaint.description }}</p>
+      {% if complaint.admin_response %}
+        <div class="mt-4 rounded-2xl bg-primary/10 p-4">
+          <p class="text-xs font-semibold text-primary uppercase tracking-wide">Admin response</p>
+          <p class="mt-1 text-sm text-slate-700 whitespace-pre-line">{{ complaint.admin_response }}</p>
+          {% if complaint.resolved_at %}
+            <p class="mt-2 text-xs text-slate-400">Updated {{ complaint.resolved_at|date:'M d, Y H:i' }}</p>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="mt-3 text-xs text-slate-400">Awaiting admin response.</p>
+      {% endif %}
+    </article>
+  {% empty %}
+    <div class="rounded-3xl bg-white p-12 text-center shadow-inner">
+      <p class="text-lg font-medium text-slate-600">No complaints yet.</p>
+      <p class="mt-2 text-sm text-slate-500">Submit a complaint to track it here once an admin responds.</p>
+      <a href="{% url 'pickups:complaint' %}" class="mt-4 inline-flex rounded-full bg-secondary px-5 py-2 text-sm font-semibold text-white hover:bg-secondary/80">File a complaint</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
+

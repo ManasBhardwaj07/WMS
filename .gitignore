@@ -1,0 +1,48 @@
+﻿# Python
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.venv/
+.env
+.env.*
+
+# Django local DB
+*.sqlite3
+db.sqlite3
+
+# Static / media (don't push user uploads)
+media/
+staticfiles/
+static/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Coverage / build
+htmlcov/
+.coverage
+dist/
+build/
+*.egg-info/
+
+# Secrets / keys
+*.pem
+*.key
+
+# macOS
+.Spotlight-V100
+.Trashes
+
+# Windows
+ehthumbs.db
+

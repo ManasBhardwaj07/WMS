@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Request Pickup{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+  <div class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-2xl font-semibold text-slate-800">Schedule a pickup</h2>
+        <p class="mt-1 text-sm text-slate-500">Tell us what needs collecting and when you prefer the pickup.</p>
+      </div>
+      <a class="rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/20" href="{% url 'pickups:dashboard' %}">View my requests</a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="mt-6 space-y-5">
+      {% csrf_token %}
+      <div class="grid gap-5 md:grid-cols-2">
+        <div>
+          <label class="block text-sm font-semibold text-slate-600" for="{{ form.waste_type.id_for_label }}">Waste type</label>
+          {{ form.waste_type }}
+          {% for error in form.waste_type.errors %}
+            <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+          {% endfor %}
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-600" for="{{ form.scheduled_date.id_for_label }}">Preferred date</label>
+          {{ form.scheduled_date }}
+          {% for error in form.scheduled_date.errors %}
+            <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.address.id_for_label }}">Pickup address</label>
+        {{ form.address }}
+        {% for error in form.address.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.notes.id_for_label }}">Notes</label>
+        {{ form.notes }}
+        {% for error in form.notes.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.photo.id_for_label }}">Attach a photo (optional)</label>
+        <div class="mt-2 flex items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5">
+          <div class="rounded-2xl bg-primary/10 p-3 text-primary">📸</div>
+          {{ form.photo }}
+        </div>
+        {% for error in form.photo.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="w-full rounded-2xl bg-secondary px-8 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-secondary/80">Submit request</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Home - Waste Management{% endblock %}
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-[2fr,1fr]">
+  <section class="rounded-3xl bg-gradient-to-r from-primary via-sky-400 to-secondary p-8 text-white shadow-lg">
+    <h1 class="text-3xl font-semibold">Manage Waste Smarter</h1>
+    <p class="mt-3 max-w-2xl text-white/80">
+      Request pickups, track progress, and keep your city clean with a simple, responsive dashboard tailored for citizens, drivers, and administrators.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      {% if user.is_authenticated %}
+        <a class="rounded-full bg-white/90 px-6 py-3 font-semibold text-primary shadow hover:bg-white" href="{% url 'pickups:request' %}">Request Pickup</a>
+        <a class="rounded-full border border-white/60 px-6 py-3 font-semibold text-white hover:bg-white/10" href="{% url 'pickups:dashboard' %}">View Dashboard</a>
+      {% else %}
+        <a class="rounded-full bg-white px-6 py-3 font-semibold text-primary shadow hover:bg-white/90" href="{% url 'login' %}">Login</a>
+        <a class="rounded-full border border-white/70 px-6 py-3 font-semibold text-white hover:bg-white/10" href="{% url 'accounts:register' %}">Create Account</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="space-y-4">
+    <div class="rounded-2xl bg-white p-6 shadow-lg">
+      <h2 class="text-lg font-semibold text-slate-700">Quick Links</h2>
+      <ul class="mt-4 space-y-3 text-sm">
+        <li><a class="flex items-center justify-between rounded-xl bg-slate-100 px-4 py-3 font-medium text-slate-700 hover:bg-primary/10" href="{% url 'pickups:request' %}">Citizen Dashboard <span>→</span></a></li>
+        <li><a class="flex items-center justify-between rounded-xl bg-slate-100 px-4 py-3 font-medium text-slate-700 hover:bg-primary/10" href="{% url 'pickups:collector_dashboard' %}">Driver Tasks <span>→</span></a></li>
+        {% if user.is_staff %}
+          <li><a class="flex items-center justify-between rounded-xl bg-slate-100 px-4 py-3 font-medium text-slate-700 hover:bg-primary/10" href="{% url 'pickups:admin_dashboard' %}">Admin Insights <span>→</span></a></li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="rounded-2xl bg-white p-6 shadow-lg">
+      <h2 class="text-lg font-semibold text-slate-700">Latest Highlights</h2>
+      <ul class="mt-4 space-y-2 text-sm text-slate-600">
+        <li>✅ Live analytics dashboard for administrators</li>
+        <li>🚚 Driver task board with proof upload</li>
+        <li>📸 Photo attachments on pickup requests</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Waste Management{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#0ea5e9',
+              secondary: '#22c55e',
+            }
+          }
+        }
+      }
+    </script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+    <nav class="bg-white shadow-sm">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+            <a href="{% url 'home' %}" class="flex items-center gap-2 text-lg font-semibold text-primary">
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">♻️</span>
+                WMS
+            </a>
+            <div class="flex items-center gap-3 text-sm font-medium">
+                {% if user.is_authenticated %}
+                    {% if is_admin %}
+                        <a class="rounded-full px-4 py-2 transition hover:bg-primary/10" href="{% url 'pickups:admin_dashboard' %}">Dashboard</a>
+                    {% elif is_facility %}
+                        <a class="rounded-full px-4 py-2 transition hover:bg-primary/10" href="{% url 'pickups:facility_dashboard' %}">Facility</a>
+                    {% elif is_driver %}
+                        <a class="rounded-full px-4 py-2 transition hover:bg-primary/10" href="{% url 'pickups:collector_dashboard' %}">Dashboard</a>
+                    {% else %}
+                        <a class="rounded-full px-4 py-2 transition hover:bg-primary/10" href="{% url 'pickups:dashboard' %}">Dashboard</a>
+                    {% endif %}
+                    <a class="rounded-full px-4 py-2 transition hover:bg-primary/10" href="{% url 'accounts:profile' %}">Profile</a>
+                    <form method="post" action="{% url 'logout' %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="rounded-full bg-primary px-4 py-2 text-white shadow transition hover:bg-primary/80">Logout</button>
+                    </form>
+                {% else %}
+                    <a class="rounded-full px-4 py-2 transition hover:bg-primary/10" href="{% url 'accounts:login' %}">Login</a>
+                    <a class="rounded-full bg-secondary px-4 py-2 text-white shadow transition hover:bg-secondary/80" href="{% url 'accounts:register' %}">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="mx-auto mt-8 w-full max-w-6xl px-4 pb-16">
+        {% if messages %}
+            <div class="space-y-2">
+            {% for message in messages %}
+                <div class="rounded-lg border border-primary/20 bg-primary/10 px-4 py-2 text-primary">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+document.addEventListener('submit', e => {
+  if (e.target.action && e.target.action.includes('/logout')) {
+    console.log('Logout form submit:');
+    const cookie = (document.cookie.match('(^|;)\\s*csrftoken\\s*=\\s*([^;]+)')||[])[2];
+    const formToken = e.target.querySelector('input[name="csrfmiddlewaretoken"]')?.value;
+    console.log('cookie csrftoken =', cookie);
+    console.log('form csrfmiddlewaretoken =', formToken);
+  }
+});
+</script>
+
+</body>
+</html>
+

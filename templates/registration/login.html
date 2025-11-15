@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-6 text-center">
+    <h2 class="text-3xl font-semibold text-slate-800">Welcome back</h2>
+    <p class="mt-2 text-slate-500">Choose your role to get redirected to the right workspace.</p>
+  </div>
+
+  {% if messages %}
+    <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4">
+      {% for message in messages %}
+        <p class="text-sm text-red-600">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" novalidate class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
+    {% csrf_token %}
+
+    <fieldset>
+      <legend class="text-sm font-semibold uppercase tracking-wide text-slate-500">Login as</legend>
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        <label class="role-card flex cursor-pointer flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-primary hover:bg-primary/10" data-role="user">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-semibold text-slate-700">Citizen</span>
+            <span class="badge rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">User</span>
+          </div>
+          <p class="text-sm text-slate-500">Request pickups and track waste collection.</p>
+          <input type="radio" name="role" value="user" class="sr-only" checked>
+        </label>
+        <label class="role-card flex cursor-pointer flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-primary hover:bg-primary/10" data-role="driver">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-semibold text-slate-700">Driver</span>
+            <span class="badge rounded-full bg-secondary/10 px-3 py-1 text-xs font-semibold text-secondary">Transport</span>
+          </div>
+          <p class="text-sm text-slate-500">View assigned pickups and update statuses.</p>
+          <input type="radio" name="role" value="driver" class="sr-only">
+        </label>
+        <label class="role-card flex cursor-pointer flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-primary hover:bg-primary/10" data-role="facility">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-semibold text-slate-700">Facility Supervisor</span>
+            <span class="badge rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">Disposal</span>
+          </div>
+          <p class="text-sm text-slate-500">Manage disposal sites and segregation updates.</p>
+          <input type="radio" name="role" value="facility" class="sr-only">
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="mt-6">
+      <label for="id_username" class="block text-sm font-semibold text-slate-600">Username</label>
+      <input type="text" name="username" maxlength="150" autofocus required class="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30" id="id_username" />
+      <p class="mt-1 hidden text-sm text-red-500" id="usernameError">Please enter your username.</p>
+    </div>
+
+    <div class="mt-5">
+      <label for="id_password" class="block text-sm font-semibold text-slate-600">Password</label>
+      <div class="mt-2 flex items-center rounded-2xl border border-slate-200 bg-slate-50 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
+        <input type="password" name="password" required class="w-full rounded-2xl border-none bg-transparent px-4 py-3 text-slate-700 focus:outline-none" id="id_password" />
+        <button class="mr-2 rounded-xl px-3 py-1 text-sm font-medium text-primary transition hover:bg-primary/10" type="button" id="togglePwd">Show</button>
+      </div>
+      <p class="mt-1 hidden text-sm text-red-500" id="passwordError">Password is required.</p>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between text-sm text-slate-500">
+      <div class="flex items-center gap-2">
+        <input class="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary" type="checkbox" value="" id="rememberMe">
+        <label class="cursor-pointer select-none" for="rememberMe">Remember me</label>
+      </div>
+      <a class="font-medium text-primary hover:text-primary/80" href="{% url 'password_reset' %}">Forgot password?</a>
+    </div>
+
+    <button type="submit" class="mt-8 w-full rounded-2xl bg-primary px-6 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-primary/80">Sign in</button>
+  </form>
+
+  <p class="mt-6 text-center text-sm text-slate-500">No account? <a class="font-semibold text-primary hover:text-primary/80" href="{% url 'accounts:register' %}">Register</a></p>
+</div>
+
+<script>
+  const toggle = document.getElementById('togglePwd');
+  const pwd = document.getElementById('id_password');
+  toggle.addEventListener('click', () => {
+    const isHidden = pwd.type === 'password';
+    pwd.type = isHidden ? 'text' : 'password';
+    toggle.textContent = isHidden ? 'Hide' : 'Show';
+  });
+
+  const form = document.querySelector('form');
+  const user = document.getElementById('id_username');
+  const pass = document.getElementById('id_password');
+  const userError = document.getElementById('usernameError');
+  const passError = document.getElementById('passwordError');
+
+  form.addEventListener('submit', (e) => {
+    let valid = true;
+    if (!user.value.trim()) {
+      user.classList.add('border-red-500');
+      userError.classList.remove('hidden');
+      valid = false;
+    } else {
+      user.classList.remove('border-red-500');
+      userError.classList.add('hidden');
+    }
+    if (!pass.value.trim()) {
+      pass.classList.add('border-red-500');
+      passError.classList.remove('hidden');
+      valid = false;
+    } else {
+      pass.classList.remove('border-red-500');
+      passError.classList.add('hidden');
+    }
+    if (!valid) e.preventDefault();
+  });
+
+  // Role card selection styling
+  const roleCards = document.querySelectorAll('.role-card');
+  roleCards.forEach(card => {
+    card.addEventListener('click', () => {
+      roleCards.forEach(c => c.classList.remove('ring-2', 'ring-primary'));
+      card.classList.add('ring-2', 'ring-primary');
+      card.querySelector('input[type="radio"]').checked = true;
+    });
+  });
+  // Default highlight according to checked radio
+  const checkedCard = Array.from(roleCards).find(card => card.querySelector('input[type="radio"]').checked) || roleCards[0];
+  checkedCard.classList.add('ring-2', 'ring-primary');
+</script>
+{% endblock %}

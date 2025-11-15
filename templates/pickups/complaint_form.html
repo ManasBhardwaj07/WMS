@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}File a Complaint{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-6 text-center">
+    <h2 class="text-3xl font-semibold text-slate-800">File a Complaint</h2>
+    <p class="mt-2 text-slate-500">We take your concerns seriously. Please provide details about your complaint.</p>
+  </div>
+
+  <form method="post" class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
+    {% csrf_token %}
+
+    <div class="space-y-5">
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.pickup_request.id_for_label }}">Related Pickup Request (Optional)</label>
+        {{ form.pickup_request }}
+        {% for error in form.pickup_request.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.subject.id_for_label }}">Subject</label>
+        {{ form.subject }}
+        {% for error in form.subject.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+        {% for error in form.description.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button type="submit" class="mt-8 w-full rounded-2xl bg-secondary px-6 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-secondary/80">
+      Submit Complaint
+    </button>
+  </form>
+
+  <p class="mt-6 text-center text-sm text-slate-500">
+    <a class="font-semibold text-primary hover:text-primary/80" href="{% url 'pickups:dashboard' %}">Back to Dashboard</a>
+  </p>
+</div>
+{% endblock %}
+

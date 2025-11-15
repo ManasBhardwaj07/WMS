@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Verify Proof{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
+    <h2 class="text-2xl font-semibold text-slate-800">Verify Proof of Pickup</h2>
+    <p class="mt-1 text-sm text-slate-500">Review the proof photo and verify that the pickup was completed.</p>
+
+    <div class="mt-6 rounded-2xl bg-slate-50 p-6">
+      <h3 class="text-lg font-semibold text-slate-800">Request #{{ object.id }} - {{ object.waste_type }}</h3>
+      <p class="mt-2 text-sm text-slate-600"><strong>Citizen:</strong> {{ object.requester.username }}</p>
+      <p class="mt-1 text-sm text-slate-600"><strong>Address:</strong> {{ object.address }}</p>
+      <p class="mt-1 text-sm text-slate-600"><strong>Driver:</strong> {{ object.assigned_to.username }}</p>
+      {% if object.proof_photo %}
+        <div class="mt-4">
+          <p class="text-sm font-semibold text-slate-600 mb-2">Proof Photo:</p>
+          <img src="{{ object.proof_photo.url }}" alt="Proof of pickup" class="rounded-2xl border border-slate-200 max-w-full h-auto">
+        </div>
+      {% endif %}
+      {% if object.notes %}
+        <p class="mt-4 text-sm text-slate-600"><strong>Driver Notes:</strong> {{ object.notes }}</p>
+      {% endif %}
+    </div>
+
+    <form method="post" class="mt-6 space-y-5">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.proof_verification_status.id_for_label }}">Verification Status</label>
+        {{ form.proof_verification_status }}
+        {% for error in form.proof_verification_status.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.notes.id_for_label }}">Verification Notes (Optional)</label>
+        {{ form.notes }}
+        {% for error in form.notes.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div class="flex gap-3">
+        <button type="submit" class="rounded-2xl bg-secondary px-6 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-secondary/80">Verify Proof</button>
+        <a href="{% url 'pickups:admin_manage_requests' %}" class="rounded-2xl border border-slate-300 px-6 py-3 text-lg font-semibold text-slate-700 transition hover:bg-slate-50">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

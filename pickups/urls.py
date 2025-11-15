@@ -1,0 +1,53 @@
+from django.urls import path
+from .views import (
+    PickupRequestCreateView,
+    PickupDashboardView,
+    CollectorDashboardView,
+    DriverAcceptanceView,
+    PickupStatusUpdateView,
+    PickupDeliveryUpdateView,
+    AdminDashboardView,
+    AdminStatsView,
+    AdminManageRequestsView,
+    AdminAssignDriverView,
+    ProofVerificationView,
+    ComplaintCreateView,
+    AdminComplaintsView,
+    AdminComplaintResponseView,
+    ComplaintListView,
+    AdminDeliveryUpdateView,
+    SegregationUpdateView,
+    FacilityListView,
+    FacilityCreateView,
+    FacilityUpdateView,
+    FacilitySupervisorDashboardView,
+    FacilitySupervisorManageView,
+)
+
+app_name = 'pickups'
+
+urlpatterns = [
+    path('request/', PickupRequestCreateView.as_view(), name='request'),
+    path('dashboard/', PickupDashboardView.as_view(), name='dashboard'),
+    path('complaint/', ComplaintCreateView.as_view(), name='complaint'),
+    path('collector/', CollectorDashboardView.as_view(), name='collector_dashboard'),
+    path('collector/accept/<int:pk>/', DriverAcceptanceView.as_view(), name='driver_acceptance'),
+    path('collector/update/<int:pk>/', PickupStatusUpdateView.as_view(), name='status_update'),
+    path('collector/deliver/<int:pk>/', PickupDeliveryUpdateView.as_view(), name='delivery_update'),
+    path('manage/dashboard/', AdminDashboardView.as_view(), name='admin_dashboard'),
+    path('manage/stats/', AdminStatsView.as_view(), name='admin_stats'),
+    path('manage/requests/', AdminManageRequestsView.as_view(), name='admin_manage_requests'),
+    path('manage/assign/<int:pk>/', AdminAssignDriverView.as_view(), name='admin_assign_driver'),
+    path('manage/verify-proof/<int:pk>/', ProofVerificationView.as_view(), name='proof_verification'),
+    path('manage/complaints/', AdminComplaintsView.as_view(), name='admin_complaints'),
+    path('manage/complaints/<int:pk>/', AdminComplaintResponseView.as_view(), name='admin_complaint_response'),
+    path('manage/delivery/<int:pk>/', AdminDeliveryUpdateView.as_view(), name='admin_delivery_update'),
+    path('manage/segregation/<int:pk>/', SegregationUpdateView.as_view(), name='segregation_update'),
+    path('manage/facilities/', FacilityListView.as_view(), name='facility_list'),
+    path('manage/facilities/add/', FacilityCreateView.as_view(), name='facility_add'),
+    path('manage/facilities/<int:pk>/edit/', FacilityUpdateView.as_view(), name='facility_edit'),
+    path('facility/dashboard/', FacilitySupervisorDashboardView.as_view(), name='facility_dashboard'),
+    path('facility/manage/', FacilitySupervisorManageView.as_view(), name='facility_manage'),
+    path('complaints/history/', ComplaintListView.as_view(), name='user_complaints'),
+]
+

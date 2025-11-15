@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h2 class="text-2xl font-semibold text-slate-800">Admin Dashboard</h2>
+    <p class="text-sm text-slate-500">Overview of users, drivers, requests, and complaints.</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'pickups:admin_manage_requests' %}" class="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white shadow hover:bg-primary/85">Manage Requests</a>
+    <a href="{% url 'pickups:admin_complaints' %}" class="rounded-full border border-primary px-5 py-2 text-sm font-semibold text-primary hover:bg-primary/10">View Complaints</a>
+    <a href="{% url 'pickups:facility_list' %}" class="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Facilities</a>
+    <button id="refreshBtn" class="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
+  </div>
+</div>
+
+<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+  <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+    <div class="text-sm font-semibold text-slate-500">Total Users</div>
+    <div id="totalUsersVal" class="text-3xl font-bold text-slate-800 mt-2">{{ total_users }}</div>
+  </div>
+  <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+    <div class="text-sm font-semibold text-slate-500">Total Drivers</div>
+    <div id="totalDriversVal" class="text-3xl font-bold text-slate-800 mt-2">{{ total_drivers }}</div>
+  </div>
+  <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+    <div class="text-sm font-semibold text-slate-500">Total Requests</div>
+    <div id="totalRequestsVal" class="text-3xl font-bold text-slate-800 mt-2">{{ total_requests }}</div>
+  </div>
+  <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+    <div class="text-sm font-semibold text-slate-500">Total Complaints</div>
+    <div id="totalComplaintsVal" class="text-3xl font-bold text-slate-800 mt-2">{{ total_complaints }}</div>
+  </div>
+</div>
+
+<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-5 mb-6" id="statCards">
+  <div class="rounded-2xl bg-amber-50 p-6 shadow-sm ring-1 ring-amber-100">
+    <div class="text-sm font-semibold text-amber-600">Pending Requests</div>
+    <div id="pendingVal" class="text-2xl font-bold text-amber-700 mt-2">{{ pending_requests }}</div>
+  </div>
+  <div class="rounded-2xl bg-blue-50 p-6 shadow-sm ring-1 ring-blue-100">
+    <div class="text-sm font-semibold text-blue-600">Processing</div>
+    <div id="processingVal" class="text-2xl font-bold text-blue-700 mt-2">{{ processing }}</div>
+  </div>
+  <div class="rounded-2xl bg-emerald-50 p-6 shadow-sm ring-1 ring-emerald-100">
+    <div class="text-sm font-semibold text-emerald-600">Pickup Completed</div>
+    <div id="pickupCompletedVal" class="text-2xl font-bold text-emerald-700 mt-2">{{ pickup_completed }}</div>
+  </div>
+  <div class="rounded-2xl bg-cyan-50 p-6 shadow-sm ring-1 ring-cyan-100">
+    <div class="text-sm font-semibold text-cyan-600">Awaiting Delivery</div>
+    <div id="awaitingDeliveryVal" class="text-2xl font-bold text-cyan-700 mt-2">{{ awaiting_delivery }}</div>
+  </div>
+  <div class="rounded-2xl bg-rose-50 p-6 shadow-sm ring-1 ring-rose-100">
+    <div class="text-sm font-semibold text-rose-600">Missed</div>
+    <div id="missedVal" class="text-2xl font-bold text-rose-700 mt-2">{{ missed }}</div>
+  </div>
+  <div class="rounded-2xl bg-purple-50 p-6 shadow-sm ring-1 ring-purple-100">
+    <div class="text-sm font-semibold text-purple-600">Pending Proofs</div>
+    <div id="pendingProofsVal" class="text-2xl font-bold text-purple-700 mt-2">{{ pending_proofs }}</div>
+  </div>
+</div>
+
+<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6" id="lifecycleCards">
+  <div class="rounded-2xl bg-sky-50 p-6 shadow-sm ring-1 ring-sky-100">
+    <div class="text-sm font-semibold text-sky-600">Delivered to Facility</div>
+    <div id="deliveredVal" class="text-2xl font-bold text-sky-700 mt-2">{{ delivered }}</div>
+  </div>
+  <div class="rounded-2xl bg-lime-50 p-6 shadow-sm ring-1 ring-lime-100">
+    <div class="text-sm font-semibold text-lime-600">Awaiting Segregation</div>
+    <div id="awaitingSegregationVal" class="text-2xl font-bold text-lime-700 mt-2">{{ awaiting_segregation }}</div>
+  </div>
+  <div class="rounded-2xl bg-slate-50 p-6 shadow-sm ring-1 ring-slate-100">
+    <div class="text-sm font-semibold text-slate-600">Segregation In Progress</div>
+    <div id="segregationInProgressVal" class="text-2xl font-bold text-slate-700 mt-2">{{ segregation_in_progress }}</div>
+  </div>
+  <div class="rounded-2xl bg-emerald-50 p-6 shadow-sm ring-1 ring-emerald-100">
+    <div class="text-sm font-semibold text-emerald-600">Segregated</div>
+    <div id="segregatedVal" class="text-2xl font-bold text-emerald-700 mt-2">{{ segregated }}</div>
+  </div>
+</div>
+
+<div class="grid gap-4 md:grid-cols-2 mb-6">
+  <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+    <h5 class="text-lg font-semibold text-slate-800 mb-4">Status Breakdown</h5>
+    <canvas id="statusChart" height="200"></canvas>
+  </div>
+  <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+    <h5 class="text-lg font-semibold text-slate-800 mb-4">Requests (Last 7 Days)</h5>
+    <canvas id="dailyChart" height="200"></canvas>
+  </div>
+</div>
+
+<div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+  <p class="text-sm text-slate-500">Use the links above to manage requests, assign drivers, verify proofs, and respond to complaints.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const statusCtx = document.getElementById('statusChart').getContext('2d');
+  const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+  let statusChart, dailyChart;
+
+  async function loadStats() {
+    const res = await fetch('{% url "pickups:admin_stats" %}', {credentials: 'same-origin'});
+    const data = await res.json();
+    // Update cards
+    document.getElementById('totalUsersVal').textContent = data.totals.total_users;
+    document.getElementById('totalDriversVal').textContent = data.totals.total_drivers;
+    document.getElementById('totalRequestsVal').textContent = data.totals.total_requests;
+    document.getElementById('totalComplaintsVal').textContent = data.totals.total_complaints;
+    document.getElementById('pendingVal').textContent = data.totals.pending;
+    document.getElementById('processingVal').textContent = data.totals.processing;
+    document.getElementById('pickupCompletedVal').textContent = data.totals.pickup_completed;
+    document.getElementById('awaitingDeliveryVal').textContent = data.totals.awaiting_delivery;
+    document.getElementById('missedVal').textContent = data.totals.missed;
+    document.getElementById('pendingProofsVal').textContent = data.totals.pending_proofs;
+    document.getElementById('deliveredVal').textContent = data.totals.delivered;
+    document.getElementById('awaitingSegregationVal').textContent = data.totals.awaiting_segregation;
+    document.getElementById('segregationInProgressVal').textContent = data.totals.segregation_in_progress;
+    document.getElementById('segregatedVal').textContent = data.totals.segregated;
+
+    const statusData = [
+      data.totals.pending,
+      data.totals.processing,
+      data.totals.pickup_completed,
+      data.totals.delivered,
+      data.totals.segregated,
+      data.totals.missed
+    ];
+    const dailyLabels = data.daily.map(d => d.date.slice(5));
+    const dailyData = data.daily.map(d => d.count);
+
+    // Build or update status chart
+    if (statusChart) {
+      statusChart.data.datasets[0].data = statusData;
+      statusChart.update();
+    } else {
+      statusChart = new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Pending', 'Processing', 'Pickup Completed', 'Delivered', 'Segregated', 'Missed'],
+          datasets: [{
+            data: statusData,
+            backgroundColor: ['#f59e0b', '#3b82f6', '#10b981', '#0ea5e9', '#65a30d', '#ef4444']
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    // Build or update daily chart
+    if (dailyChart) {
+      dailyChart.data.labels = dailyLabels;
+      dailyChart.data.datasets[0].data = dailyData;
+      dailyChart.update();
+    } else {
+      dailyChart = new Chart(dailyCtx, {
+        type: 'bar',
+        data: {
+          labels: dailyLabels,
+          datasets: [{
+            label: 'Requests',
+            data: dailyData,
+            backgroundColor: '#3b82f6'
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    }
+  }
+
+  document.getElementById('refreshBtn').addEventListener('click', loadStats);
+  // Auto-load on page init
+  loadStats();
+</script>
+{% endblock %}

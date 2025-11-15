@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Segregation Update{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+  <div class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-2xl font-semibold text-slate-800">Update segregation status</h2>
+        <p class="mt-1 text-sm text-slate-500">Record how the waste was processed at the facility.</p>
+      </div>
+      <a href="{% url 'pickups:admin_manage_requests' %}" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Back to requests</a>
+    </div>
+
+    <div class="mt-6 grid gap-4 rounded-2xl bg-slate-50 p-6 sm:grid-cols-2">
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">Request</p>
+        <p class="text-sm font-semibold text-slate-700">#{{ object.id }} — {{ object.waste_type }}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">Delivered</p>
+        {% if object.delivered_at %}
+          <p class="text-sm font-semibold text-slate-700">{{ object.delivered_at|date:'M d, Y H:i' }}</p>
+        {% else %}
+          <p class="text-sm text-slate-500">Not recorded</p>
+        {% endif %}
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">Disposal facility</p>
+        <p class="text-sm text-slate-700">{{ object.disposal_facility|default:"Not recorded" }}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">Current status</p>
+        <p class="text-sm text-slate-700">{{ object.get_status_display }}</p>
+      </div>
+    </div>
+
+    <form method="post" class="mt-6 space-y-5">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.segregation_status.id_for_label }}">Segregation status</label>
+        {{ form.segregation_status }}
+        {% for error in form.segregation_status.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.segregation_facility.id_for_label }}">Segregation facility</label>
+        {{ form.segregation_facility }}
+        {% for error in form.segregation_facility.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <fieldset class="rounded-2xl border border-slate-200 p-4">
+        <legend class="text-sm font-semibold text-slate-600">Waste breakdown</legend>
+        <div class="mt-3 space-y-2 text-sm text-slate-600">
+          <label class="flex items-center gap-2">
+            {{ form.is_recyclable }} Recyclable materials present
+          </label>
+          <label class="flex items-center gap-2">
+            {{ form.is_compostable }} Compostable materials present
+          </label>
+          <label class="flex items-center gap-2">
+            {{ form.is_non_recyclable }} Non-recyclable residue
+          </label>
+        </div>
+      </fieldset>
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.segregation_notes.id_for_label }}">Segregation notes</label>
+        {{ form.segregation_notes }}
+        {% for error in form.segregation_notes.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <button type="submit" class="w-full rounded-2xl bg-primary px-6 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-primary/80">
+        Save segregation details
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

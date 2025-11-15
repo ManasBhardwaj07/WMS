@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Delivery{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+  <div class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-2xl font-semibold text-slate-800">Mark disposal delivery</h2>
+        <p class="mt-1 text-sm text-slate-500">Log where and when the waste was delivered.</p>
+      </div>
+      <a href="{% url 'pickups:admin_manage_requests' %}" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Back to requests</a>
+    </div>
+
+    <div class="mt-6 grid gap-4 rounded-2xl bg-slate-50 p-6 sm:grid-cols-2">
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">Request</p>
+        <p class="text-sm font-semibold text-slate-700">#{{ object.id }} — {{ object.waste_type }}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">Assigned driver</p>
+        <p class="text-sm font-semibold text-slate-700">{{ object.assigned_to|default:"Not assigned" }}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">Pickup address</p>
+        <p class="text-sm text-slate-700">{{ object.address }}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">Current status</p>
+        <p class="text-sm text-slate-700">{{ object.get_status_display }}</p>
+      </div>
+    </div>
+
+    <form method="post" class="mt-6 space-y-5">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.disposal_facility.id_for_label }}">Disposal facility</label>
+        {{ form.disposal_facility }}
+        {% for error in form.disposal_facility.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div class="flex items-center gap-3">
+        {{ form.delivered_now }}
+        <label class="text-sm font-semibold text-slate-600" for="{{ form.delivered_now.id_for_label }}">{{ form.delivered_now.label }}</label>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.delivered_at.id_for_label }}">Delivery timestamp</label>
+        {{ form.delivered_at }}
+        {% for error in form.delivered_at.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.delivery_notes.id_for_label }}">Notes</label>
+        {{ form.delivery_notes }}
+        {% for error in form.delivery_notes.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <button type="submit" class="w-full rounded-2xl bg-primary px-6 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-primary/80">
+        Save delivery record
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Mark Delivery{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
+    <h2 class="text-2xl font-semibold text-slate-800">Confirm delivery to disposal site</h2>
+    <p class="mt-1 text-sm text-slate-500">Select the facility where you delivered the waste and add any notes.</p>
+
+    <div class="mt-6 rounded-2xl bg-slate-50 p-6">
+      <h3 class="text-lg font-semibold text-slate-800">{{ object.waste_type }}</h3>
+      <p class="mt-1 text-sm text-slate-600"><strong>Pickup address:</strong> {{ object.address }}</p>
+      <p class="mt-1 text-sm text-slate-600"><strong>Scheduled:</strong> {{ object.scheduled_date|date:'M d, Y' }}</p>
+      {% if object.disposal_facility %}
+        <p class="mt-2 text-xs text-slate-500">Previously delivered to {{ object.disposal_facility }}</p>
+      {% endif %}
+    </div>
+
+    <form method="post" class="mt-6 space-y-5">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.disposal_facility.id_for_label }}">Disposal facility</label>
+        {{ form.disposal_facility }}
+        {% if form.disposal_facility.help_text %}
+          <p class="mt-1 text-xs text-slate-400">{{ form.disposal_facility.help_text }}</p>
+        {% endif %}
+        {% for error in form.disposal_facility.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div class="flex items-center gap-3">
+        {{ form.delivered_now }}
+        <label class="text-sm font-semibold text-slate-600" for="{{ form.delivered_now.id_for_label }}">{{ form.delivered_now.label }}</label>
+      </div>
+      {% for error in form.delivered_now.errors %}
+        <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+      {% endfor %}
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.delivered_at.id_for_label }}">Delivery timestamp</label>
+        {{ form.delivered_at }}
+        {% for error in form.delivered_at.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-slate-600" for="{{ form.delivery_notes.id_for_label }}">Notes</label>
+        {{ form.delivery_notes }}
+        {% for error in form.delivery_notes.errors %}
+          <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+        {% endfor %}
+      </div>
+      <button type="submit" class="w-full rounded-2xl bg-secondary px-6 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-secondary/80">
+        Mark as delivered
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

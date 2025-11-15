@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ view.object|default_if_none:'New Facility' }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100">
+    <h2 class="text-2xl font-semibold text-slate-800">
+      {% if object %}Update Facility{% else %}Add New Facility{% endif %}
+    </h2>
+    <p class="mt-1 text-sm text-slate-500">Keep your disposal and segregation sites organized for accurate tracking.</p>
+
+    <form method="post" class="mt-6 space-y-5">
+      {% csrf_token %}
+      {% for field in form %}
+        <div>
+          <label class="block text-sm font-semibold text-slate-600" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}
+            <p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>
+          {% endif %}
+          {% for error in field.errors %}
+            <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <div class="flex gap-3">
+        <button type="submit" class="rounded-2xl bg-primary px-6 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-primary/80">
+          {% if object %}Save changes{% else %}Create facility{% endif %}
+        </button>
+        <a href="{% if is_admin %}{% url 'pickups:facility_list' %}{% else %}{% url 'pickups:facility_dashboard' %}{% endif %}" class="rounded-2xl border border-slate-300 px-6 py-3 text-lg font-semibold text-slate-700 hover:bg-slate-50">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

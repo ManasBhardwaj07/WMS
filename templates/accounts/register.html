@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-6 text-center">
+    <h2 class="text-3xl font-semibold text-slate-800">Create your account</h2>
+    <p class="mt-2 text-slate-500">Join the community and start tracking your waste pickups.</p>
+  </div>
+
+  <form method="post" class="rounded-3xl bg-white p-8 shadow-xl ring-1 ring-slate-100" id="registerForm">
+    {% csrf_token %}
+    {{ form.role }}
+
+    <fieldset>
+      <legend class="text-sm font-semibold uppercase tracking-wide text-slate-500">Sign up as</legend>
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        <label class="reg-role-card flex cursor-pointer flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-primary hover:bg-primary/10" data-role="user">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-semibold text-slate-700">Citizen</span>
+            <span class="badge rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Requester</span>
+          </div>
+          <p class="text-sm text-slate-500">Request pickups and monitor waste handling.</p>
+        </label>
+        <label class="reg-role-card flex cursor-pointer flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-primary hover:bg-primary/10" data-role="driver">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-semibold text-slate-700">Driver</span>
+            <span class="badge rounded-full bg-secondary/10 px-3 py-1 text-xs font-semibold text-secondary">Collector</span>
+          </div>
+          <p class="text-sm text-slate-500">View assigned pickups and upload completion proof.</p>
+        </label>
+        <label class="reg-role-card flex cursor-pointer flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-primary hover:bg-primary/10" data-role="facility">
+          <div class="flex items-center justify-between">
+            <span class="text-base font-semibold text-slate-700">Facility Supervisor</span>
+            <span class="badge rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">Disposal</span>
+          </div>
+          <p class="text-sm text-slate-500">Register a disposal or segregation facility and track waste processing.</p>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="mt-6 grid gap-4">
+      {% for field in form %}
+        {% if field.name != 'role' %}
+          {% with field_name=field.name %}
+            {% if field_name|slice:":9" == 'facility_' %}
+              {% with role_scope='facility' %}
+                <div class="hidden role-field" data-role-field="{{ role_scope }}">
+                  <label class="block text-sm font-semibold text-slate-600" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.help_text %}
+                    <p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>
+                  {% endif %}
+                  {% for error in field.errors %}
+                    <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+                  {% endfor %}
+                </div>
+              {% endwith %}
+            {% else %}
+              <div class="role-field" data-role-field="all">
+                <label class="block text-sm font-semibold text-slate-600" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                  <p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>
+                {% endif %}
+                {% for error in field.errors %}
+                  <p class="mt-1 text-sm text-red-500">{{ error }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="mt-8 w-full rounded-2xl bg-secondary px-6 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-secondary/80">
+      Create account
+    </button>
+  </form>
+
+  <p class="mt-6 text-center text-sm text-slate-500">Already registered? <a class="font-semibold text-primary hover:text-primary/80" href="{% url 'login' %}">Sign in</a></p>
+</div>
+
+<script>
+  const roleInput = document.querySelector('input[name="role"]');
+  const cards = document.querySelectorAll('.reg-role-card');
+  const roleFields = document.querySelectorAll('.role-field');
+
+  function updateCardSelection(selectedRole) {
+    cards.forEach(card => {
+      const isSelected = card.dataset.role === selectedRole;
+      card.classList.toggle('ring-2', isSelected);
+      card.classList.toggle('ring-primary', isSelected);
+      card.classList.toggle('bg-primary/5', isSelected);
+    });
+    roleFields.forEach(field => {
+      const fieldRole = field.dataset.roleField;
+      if (fieldRole === 'facility') {
+        field.classList.toggle('hidden', selectedRole !== 'facility');
+      }
+    });
+  }
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      const selected = card.dataset.role;
+      roleInput.value = selected;
+      updateCardSelection(selected);
+    });
+  });
+
+  updateCardSelection(roleInput.value || 'user');
+</script>
+{% endblock %}
